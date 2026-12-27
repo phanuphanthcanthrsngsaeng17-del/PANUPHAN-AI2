@@ -31,6 +31,7 @@ import {
   resolveBindHost,
 } from "./bind-host.mjs";
 import { mountMarsWebBridge } from "./mars-web-bridge.mjs";
+import { mountV0WebBridge } from "./v0-web-bridge.mjs";
 import {
   createProxyHandlers,
   createRouter,
@@ -184,6 +185,9 @@ export function startIngress(config) {
   // bridge and proxies to sessions' tunnel listeners, behind the session key
   // (MARS_WEB_KEY; dev-with-automation passes the stack's key).
   const marsWeb = mountMarsWebBridge({ host });
+  // v0 Platform API for the browser: the key stays on this server, the page
+  // only ever talks to /v0/* (see v0-web-bridge.mjs).
+  const v0Web = mountV0WebBridge({ host });
 
   const noReferrerPrefixes = config.noReferrerPrefixes ?? [];
 
@@ -195,6 +199,7 @@ export function startIngress(config) {
     }
     const url = req.url ?? "/";
     if (marsWeb?.handleHttp(req, res)) return;
+    if (v0Web?.handleHttp(req, res)) return;
     const backend = route(url);
 
     if (!backend) {

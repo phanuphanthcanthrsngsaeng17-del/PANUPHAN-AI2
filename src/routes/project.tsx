@@ -9,6 +9,7 @@ import { ProjectBoard } from "#/components/features/projects/project-board";
 import { ProjectFiles } from "#/components/features/projects/project-files";
 import { ProjectMemory } from "#/components/features/projects/project-memory";
 import { ProjectVercel } from "#/components/features/projects/vercel/project-vercel";
+import { ProjectV0 } from "#/components/features/projects/v0/project-v0";
 import { EditProjectModal } from "#/components/features/projects/edit-project-modal";
 import { ProjectsOffNotice } from "#/components/features/projects/projects-off-notice";
 import { projectIdKey } from "#/api/projects-service/projects-service.api";
@@ -204,6 +205,7 @@ export default function ProjectPage() {
 
         <ProjectFiles projectId={projectId} titles={titles} />
         <ProjectVercel projectId={projectId} projectName={project.name} />
+        <ProjectV0 projectId={projectId} projectName={project.name} />
         <ProjectMemory projectId={projectId} />
         {isEditing ? (
           <EditProjectModal

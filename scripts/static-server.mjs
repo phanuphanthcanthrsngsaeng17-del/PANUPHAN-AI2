@@ -41,6 +41,7 @@ import {
 } from "./bind-host.mjs";
 import { resolveFeaturePolicy } from "./feature-policy.mjs";
 import { mountMarsWebBridge } from "./mars-web-bridge.mjs";
+import { mountV0WebBridge } from "./v0-web-bridge.mjs";
 import {
   createProxyHandlers,
   createRouter,
@@ -738,6 +739,13 @@ export function startStaticServer(config) {
     host,
     sessionApiKey: config.sessionApiKey || null,
   });
+  // v0 Platform API for the browser: the same key rule as the MARS bridge —
+  // a keyed request earns the cookie, and a bind with no key at all refuses
+  // to mount outside loopback (see v0-web-bridge.mjs).
+  const v0Web = mountV0WebBridge({
+    host,
+    sessionApiKey: config.sessionApiKey || null,
+  });
 
   const server = createServer((req, res) => {
     if (isForeignLoopbackRequest(req, host)) {
@@ -747,6 +755,7 @@ export function startStaticServer(config) {
     }
     const url = req.url ?? "/";
     if (marsWeb?.handleHttp(req, res)) return;
+    if (v0Web?.handleHttp(req, res)) return;
     const backend = route(url);
     if (backend) {
       // The editor is advertised as `<origin><prefix>/?tkn=<token>`, and that
