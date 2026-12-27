@@ -430,4 +430,36 @@ export const PROJECTS_HANDLERS = [
     const file = found.memory.find((m) => m.name === params.name);
     return file ? HttpResponse.json(file) : notFound("Memory file not found");
   }),
+
+  http.put(
+    "*/api/projects/:projectId/memory/:name",
+    async ({ params, request }) => {
+      const found = find(params.projectId);
+      if (found instanceof Response) return found;
+      const body = (await request.json()) as {
+        content?: string;
+        base_revision?: string | null;
+      };
+      const name = String(params.name);
+      const existing = found.memory.find((m) => m.name === name);
+      const next: ProjectMemoryFileContent = {
+        name,
+        size: (body.content ?? "").length,
+        revision: randomUUID(),
+        updated_at: NOW,
+        content: body.content ?? "",
+      };
+      found.memory = existing
+        ? found.memory.map((m) => (m.name === name ? next : m))
+        : [...found.memory, next];
+      return HttpResponse.json(next);
+    },
+  ),
+
+  http.delete("*/api/projects/:projectId/memory/:name", ({ params }) => {
+    const found = find(params.projectId);
+    if (found instanceof Response) return found;
+    found.memory = found.memory.filter((m) => m.name !== params.name);
+    return HttpResponse.json({ deleted: true });
+  }),
 ];

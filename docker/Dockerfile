@@ -176,12 +176,52 @@ COPY scripts/mars-oauth.mjs /opt/agent-canvas/mars-oauth.mjs
 COPY scripts/mars-session.mjs /opt/agent-canvas/mars-session.mjs
 COPY scripts/tunnel-client.mjs /opt/agent-canvas/tunnel-client.mjs
 COPY scripts/tunnel-registry.mjs /opt/agent-canvas/tunnel-registry.mjs
+# The v0 bridge, mounted by static-server.mjs like the MARS bridge.
+COPY scripts/v0-web-bridge.mjs /opt/agent-canvas/v0-web-bridge.mjs
 COPY --from=frontend-build /build/node_modules/ws /opt/agent-canvas/node_modules/ws
 COPY --from=frontend-build /build/node_modules/httpxy /opt/agent-canvas/node_modules/httpxy
 COPY --from=frontend-build /build/node_modules/sirv /opt/agent-canvas/node_modules/sirv
 COPY --from=frontend-build /build/node_modules/@polka /opt/agent-canvas/node_modules/@polka
 COPY --from=frontend-build /build/node_modules/mrmime /opt/agent-canvas/node_modules/mrmime
 COPY --from=frontend-build /build/node_modules/totalist /opt/agent-canvas/node_modules/totalist
+# The v0 SDK, imported on the first /v0/* request, and its dependency closure.
+COPY --from=frontend-build /build/node_modules/v0 /opt/agent-canvas/node_modules/v0
+COPY --from=frontend-build /build/node_modules/@dmsnell/diff-match-patch /opt/agent-canvas/node_modules/@dmsnell/diff-match-patch
+COPY --from=frontend-build /build/node_modules/@sindresorhus/merge-streams /opt/agent-canvas/node_modules/@sindresorhus/merge-streams
+COPY --from=frontend-build /build/node_modules/@vercel/cli-config /opt/agent-canvas/node_modules/@vercel/cli-config
+COPY --from=frontend-build /build/node_modules/@vercel/cli-exec /opt/agent-canvas/node_modules/@vercel/cli-exec
+COPY --from=frontend-build /build/node_modules/@vercel/oidc /opt/agent-canvas/node_modules/@vercel/oidc
+COPY --from=frontend-build /build/node_modules/bidc /opt/agent-canvas/node_modules/bidc
+COPY --from=frontend-build /build/node_modules/cross-spawn /opt/agent-canvas/node_modules/cross-spawn
+COPY --from=frontend-build /build/node_modules/end-of-stream /opt/agent-canvas/node_modules/end-of-stream
+COPY --from=frontend-build /build/node_modules/execa /opt/agent-canvas/node_modules/execa
+COPY --from=frontend-build /build/node_modules/figures /opt/agent-canvas/node_modules/figures
+COPY --from=frontend-build /build/node_modules/get-stream /opt/agent-canvas/node_modules/get-stream
+COPY --from=frontend-build /build/node_modules/human-signals /opt/agent-canvas/node_modules/human-signals
+COPY --from=frontend-build /build/node_modules/is-plain-obj /opt/agent-canvas/node_modules/is-plain-obj
+COPY --from=frontend-build /build/node_modules/is-stream /opt/agent-canvas/node_modules/is-stream
+COPY --from=frontend-build /build/node_modules/is-unicode-supported /opt/agent-canvas/node_modules/is-unicode-supported
+COPY --from=frontend-build /build/node_modules/isexe /opt/agent-canvas/node_modules/isexe
+COPY --from=frontend-build /build/node_modules/jose /opt/agent-canvas/node_modules/jose
+COPY --from=frontend-build /build/node_modules/jsondiffpatch /opt/agent-canvas/node_modules/jsondiffpatch
+COPY --from=frontend-build /build/node_modules/npm-run-path /opt/agent-canvas/node_modules/npm-run-path
+COPY --from=frontend-build /build/node_modules/once /opt/agent-canvas/node_modules/once
+COPY --from=frontend-build /build/node_modules/os-paths /opt/agent-canvas/node_modules/os-paths
+COPY --from=frontend-build /build/node_modules/parse-ms /opt/agent-canvas/node_modules/parse-ms
+COPY --from=frontend-build /build/node_modules/path-key /opt/agent-canvas/node_modules/path-key
+COPY --from=frontend-build /build/node_modules/pretty-ms /opt/agent-canvas/node_modules/pretty-ms
+COPY --from=frontend-build /build/node_modules/pump /opt/agent-canvas/node_modules/pump
+COPY --from=frontend-build /build/node_modules/shebang-command /opt/agent-canvas/node_modules/shebang-command
+COPY --from=frontend-build /build/node_modules/shebang-regex /opt/agent-canvas/node_modules/shebang-regex
+COPY --from=frontend-build /build/node_modules/signal-exit /opt/agent-canvas/node_modules/signal-exit
+COPY --from=frontend-build /build/node_modules/strip-final-newline /opt/agent-canvas/node_modules/strip-final-newline
+COPY --from=frontend-build /build/node_modules/unicorn-magic /opt/agent-canvas/node_modules/unicorn-magic
+COPY --from=frontend-build /build/node_modules/which /opt/agent-canvas/node_modules/which
+COPY --from=frontend-build /build/node_modules/wrappy /opt/agent-canvas/node_modules/wrappy
+COPY --from=frontend-build /build/node_modules/xdg-app-paths /opt/agent-canvas/node_modules/xdg-app-paths
+COPY --from=frontend-build /build/node_modules/xdg-portable /opt/agent-canvas/node_modules/xdg-portable
+COPY --from=frontend-build /build/node_modules/yoctocolors /opt/agent-canvas/node_modules/yoctocolors
+COPY --from=frontend-build /build/node_modules/zod /opt/agent-canvas/node_modules/zod
 # The agent-server reads public skills from the package the frontend bundles
 # (EXTENSIONS_PATH in entrypoint.sh) instead of cloning the extensions repo.
 COPY --from=frontend-build /build/node_modules/@openhands/extensions /opt/agent-canvas/node_modules/@openhands/extensions
